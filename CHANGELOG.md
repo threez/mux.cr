@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-27
+
 ### Security
 
 - A request such as `GE t/admin HTTP/1.1` was routed to the handler of
