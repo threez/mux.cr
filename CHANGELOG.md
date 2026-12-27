@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- A request such as `GE t/admin HTTP/1.1` was routed to the handler of
+  `GET /admin`, although its path is `t/admin`. That could bypass handlers in front
+  of the router which check the path. Paths without a leading slash (other than
+  `*`) are no longer matched.
+
 ## [0.1.1] - 2026-10-11
 
 ### Changed

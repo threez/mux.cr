@@ -72,4 +72,19 @@ describe Mux do
                    "\r\n" +
                    "Hello"
   end
+
+  it "does not let the path complete the method" do
+    mux = Mux::Router.new
+    mux.get "/admin/users" do |context|
+      context.response.print "secret"
+    end
+    mux.options "*" do |context|
+      context.response.print "options"
+    end
+
+    # `GE t/admin/users HTTP/1.1` is not `GET /admin/users`
+    test_request(mux, "GE", "t/admin/users").should start_with("HTTP/1.1 404")
+    test_request(mux, "GET", "/admin/users").should contain("secret")
+    test_request(mux, "OPTIONS", "*").should contain("options")
+  end
 end

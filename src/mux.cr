@@ -77,6 +77,11 @@ module Mux
 
     # implementes HTTP::Handler
     def call(context)
+      # Method and path share one tree. A path without leading slash could
+      # complete the method, e.g. `GE t/admin` would match `GET /admin`.
+      path = context.request.path
+      return call_next(context) unless path.starts_with?('/') || path == "*"
+
       result = @tree.find(lookup(context.request.method, context.request.path))
       if !result.found?
         result = @tree.find(lookup(ALL_METHODS, context.request.path))
