@@ -10,7 +10,7 @@ frontend for `luislavena/radix`.
    ```yaml
    dependencies:
      mux:
-       github: threez/mux
+       github: threez/mux.cr
    ```
 
 2. Run `shards install`
@@ -18,13 +18,14 @@ frontend for `luislavena/radix`.
 ## Usage
 
 ```crystal
+require "http/server"
 require "mux"
 
 mux = Mux::Router.new
 
 mux.get "/foo/:id" do |context|
   context.response.content_type = "text/plain"
-  context.response.print "Hello bar, got #{context.request.path} .. #{context.request.path_param[:id]}!"
+  context.response.print "Hello bar, got #{context.request.path} .. #{context.request.path_param(:id)}!"
 end
 
 mux.post "/" do |context|
