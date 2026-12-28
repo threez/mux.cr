@@ -17,18 +17,21 @@ require "radix"
 #
 # The implementation is based on the `luislavena/radix` shard.
 module Mux
-  VERSION = "0.1.4"
+  VERSION = "0.2.0"
 
   # The router usually passed as an argument to `HTTP::Server.new`.
   class Router
     include HTTP::Handler
+
+    # A registered handler together with the path it was registered under.
+    private record Route, pattern : String, handler : HandlerProc | HTTP::Handler
 
     # the placehoder for all methods
     ALL_METHODS = :all
 
     # create a new router with no routes.
     def initialize
-      @tree = Radix::Tree(HandlerProc | HTTP::Handler).new
+      @tree = Radix::Tree(Route).new
     end
 
     # add handler using and optionally specify the method
@@ -41,7 +44,7 @@ module Mux
     def add_handler(path : String,
                     handler : HTTP::Handler, *,
                     method : (String | Symbol) = ALL_METHODS)
-      @tree.add(lookup(method, path), handler)
+      @tree.add(lookup(method, path), Route.new(path, handler))
     end
 
     # add handler using and optionally specify the method
@@ -54,7 +57,7 @@ module Mux
     def add_handler(path : String, *,
                     method : (String | Symbol) = ALL_METHODS,
                     &handler : HandlerProc)
-      @tree.add(lookup(method, path), handler)
+      @tree.add(lookup(method, path), Route.new(path, handler))
     end
 
     {% for method in ["get", "head", "post", "put", "delete", "connect", "options", "trace", "patch"] %}
@@ -88,9 +91,10 @@ module Mux
       end
 
       if result.found?
-        handler = result.payload
+        route = result.payload
         context.request.path_params = result.params
-        handler.call(context)
+        context.request.route_pattern = route.pattern
+        route.handler.call(context)
       else
         call_next(context)
       end

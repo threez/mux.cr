@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- `HTTP::Request#route_pattern` returns the path of the matched route as it was
+  registered, e.g. `/users/:id`, or `nil` if no route matched. Handlers in front
+  of the router can use it to label metrics, logs and traces.
+
 ## [0.1.4] - 2026-12-27
 
 ### Security
