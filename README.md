@@ -60,6 +60,28 @@ mux.add_handler("/all/*", Foo.new)
 mux.post "/all/*", Foo.new
 ```
 
+## Matched Route
+
+The router stores the path of the matched route, as it was registered, in
+`request.route_pattern`. It is `nil` if no route matched. A handler in front of
+the router can use it for metrics, logs or traces, without the unbounded number
+of values `request.path` has:
+
+```crystal
+class RouteLogger
+  include HTTP::Handler
+
+  def call(context)
+    call_next(context)
+  ensure
+    # GET /foo/123 is logged as "GET /foo/:id"
+    puts "#{context.request.method} #{context.request.route_pattern || "not found"}"
+  end
+end
+
+server = HTTP::Server.new([RouteLogger.new, mux])
+```
+
 ## Contributing
 
 1. Fork it (<https://github.com/threez/mux/fork>)
